@@ -65,7 +65,7 @@ fun RegisteredDirectivesBuilder.ignoreDexing() {
   +directive
 }
 
-// Kotlin 2.4.0 renamed NoFir2IrCompilationErrorsHandler, so it's looked up by name
+// NoFir2IrCompilationErrorsHandler before Kotlin 2.3.0, so it's looked up by name
 @Suppress("UNCHECKED_CAST")
 fun noIrCompilationErrorsHandler(testServices: TestServices): BackendInputHandler<IrBackendInput> {
   val handler =
