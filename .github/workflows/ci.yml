@@ -170,13 +170,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-java
       - uses: ./.github/actions/setup-gradle
-      - name: Check generated compiler test suites are up to date
-        run: |
-          ./gradlew :compiler-tests:generateTests
-          if ! git diff --exit-code -- compiler-tests/src/test/java; then
-            echo "::error::generateTests produced changes. Run './gradlew :compiler-tests:generateTests' locally and commit the results."
-            exit 1
-          fi
       - run: ./gradlew check -PotherChecks
       - uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}
@@ -214,7 +207,7 @@ jobs:
             ))')" >> "$GITHUB_OUTPUT"
 
   compiler-compat:
-    name: compiler-tests (Kotlin ${{ matrix.kotlin }})
+    name: compiler (Kotlin ${{ matrix.kotlin }})
     needs: [ validation, kotlin-versions ]
     if: ${{ !cancelled() && needs.validation.result == 'success' }}
     runs-on: ubuntu-latest
@@ -227,7 +220,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-java
       - uses: ./.github/actions/setup-gradle
-      - run: ./gradlew :compiler-tests:test -Pfallback.testKotlinVersion=${{ matrix.kotlin }}
+      - run: ./gradlew :compiler:defaultTest -Pfallback.testKotlinVersion=${{ matrix.kotlin }}
       - uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}
 

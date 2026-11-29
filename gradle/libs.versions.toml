@@ -1,5 +1,6 @@
 [versions]
 blueprint = "2.4.2"
+devkit = "0.1.0"
 junit = "6.1.3"
 kotlin = "2.4.21"
 kotlinx-serialization = "1.13.0"
@@ -22,6 +23,8 @@ xmlutil = { module = "io.github.pdvrieze.xmlutil:serialization", version.ref = "
 
 [plugins]
 blueprint-test = { id = "dev.jonpoulton.blueprint.test", version.ref = "blueprint" }
+devkit-compiler = { id = "org.jetbrains.kotlin.compiler.plugin.devkit.compiler-plugin", version.ref = "devkit" }
+devkit-settings = { id = "org.jetbrains.kotlin.compiler.plugin.devkit", version.ref = "devkit" }
 buildconfig = { id = "com.github.gmazzo.buildconfig", version = "6.1.2" }
 detekt = { id = "dev.detekt", version = "2.0.0-alpha.6" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

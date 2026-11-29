@@ -92,6 +92,7 @@ val testRepo =
     into(layout.buildDirectory.dir("test-repo"))
     // flatDir finds jars by name and version, and the runtime's JVM jar has a -jvm suffix
     rename("runtime-jvm-", "runtime-")
+    rename("compiler-k\\w+?-", "compiler-")
   }
 
 tasks.test {

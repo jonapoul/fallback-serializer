@@ -1,65 +1,87 @@
-import org.gradle.api.attributes.Category.CATEGORY_ATTRIBUTE
-import org.gradle.api.attributes.Category.LIBRARY
-import org.gradle.api.attributes.LibraryElements.JAR
-import org.gradle.api.attributes.LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE
-import org.gradle.api.attributes.Usage.JAVA_RUNTIME
-import org.gradle.api.attributes.Usage.USAGE_ATTRIBUTE
+import dev.detekt.gradle.Detekt
+import org.gradle.api.tasks.PathSensitivity.RELATIVE
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_3
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
+  alias(libs.plugins.kotlin.multiplatform)
+  alias(libs.plugins.devkit.compiler)
   alias(libs.plugins.publish)
-  alias(libs.plugins.kotlin.jvm)
-  alias(libs.plugins.buildconfig)
   id("fallback.convention")
 }
 
+val pinnedKotlin = libs.versions.kotlin.get()
+val versionsFile = layout.settingsDirectory.file("kotlin-versions.txt")
+val kotlinVersions =
+  providers.fileContents(versionsFile).asText.map { text ->
+    text.lines().map(String::trim).filter { it.isNotEmpty() && !it.startsWith("#") }
+  }
+
+// Pass -Pfallback.testKotlinVersion to pick the version defaultTest runs on, including ones that
+// aren't listed, such as dev builds
+val extraKotlin = providers.gradleProperty("fallback.testKotlinVersion")
+
+pluginDevKit {
+  pluginPackage = providers.gradleProperty("PLUGIN_ID")
+  componentRegistrar = "fallback.serializer.compiler.FallbackCompilerPluginRegistrar"
+  commandLineProcessor = "fallback.serializer.compiler.FallbackCommandLineProcessor"
+  generateTestsClass = "fallback.serializer.compiler.GenerateTestsKt"
+
+  (kotlinVersions.get() + listOfNotNull(extraKotlin.orNull)).distinct().forEach {
+    testAgainst(it, forIde = false)
+  }
+  defaultTestVersion(extraKotlin.getOrElse(pinnedKotlin))
+
+  versionHierarchy {
+    splitDev(2, 3, 20)
+    splitDev(2, 4)
+  }
+
+  testDataLibraries {
+    common(libs.fallback.runtime)
+    common(libs.kotlinx.serialization.json)
+  }
+}
+
 kotlin {
+  @OptIn(ExperimentalAbiValidation::class) abiValidation()
+
   compilerOptions {
-    optIn.add("org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi")
     // The plugin runs on the compiler's own stdlib, which can be as old as the oldest supported
     // Kotlin version
     apiVersion.set(KOTLIN_2_3)
   }
-}
 
-buildConfig {
-  packageName("fallback.serializer.compiler")
-  useKotlinOutput {
-    internalVisibility = true
-    topLevelConstants = true
+  sourceSets.named("commonTestFixtures") {
+    dependencies { implementation(kotlin("serialization-compiler-plugin")) }
   }
-  buildConfigField("PLUGIN_ID", providers.gradleProperty("PLUGIN_ID"))
 }
 
-// The compat modules, which are bundled into this jar rather than published
-val compat = configurations.dependencyScope("compat")
+// Other Kotlin versions format the .diag.txt files differently, and newer ones fail if the files
+// exist but aren't checked. So those versions run on a copy of the test data without them.
+val testData = layout.projectDirectory.dir("src/commonTest/data")
+val unpinnedRoot = layout.buildDirectory.dir("unpinned-test-root")
+val unpinnedTestData =
+  tasks.register<Sync>("unpinnedTestData") {
+    from(testData)
+    exclude("**/*.diag.txt")
+    into(unpinnedRoot.map { it.dir("compiler/src/commonTest/data") })
+  }
 
-val compatClasspath =
-  configurations.resolvable("compatClasspath") {
-    extendsFrom(compat)
-    isTransitive = false
-    attributes {
-      attribute(CATEGORY_ATTRIBUTE, objects.named(LIBRARY))
-      attribute(USAGE_ATTRIBUTE, objects.named(JAVA_RUNTIME))
-      attribute(LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(JAR))
+pluginDevKit.testAgainst.configureEach {
+  val isPinned = version.toString() == pinnedKotlin
+  testTask {
+    inputs.dir(testData).withPropertyName("testData").withPathSensitivity(RELATIVE)
+    maxHeapSize = "2g"
+    systemProperty("fallback.checkFullDiagnostics", isPinned)
+    if (!isPinned) {
+      dependsOn(unpinnedTestData)
+      setWorkingDir(unpinnedRoot)
     }
   }
-
-dependencies {
-  compileOnly(kotlin("compiler"))
-  compileOnly(kotlin("stdlib"))
-
-  listOf(":compiler-compat", ":compiler-compat:k230", ":compiler-compat:k240").forEach { path ->
-    compileOnly(project(path))
-    compat(project(path))
-    testImplementation(project(path))
-  }
-
-  testImplementation(kotlin("compiler"))
-  testImplementation(kotlin("test-junit5"))
-  testRuntimeOnly(libs.junit.launcher)
 }
 
-tasks.jar {
-  from(compatClasspath.map { files -> files.map(::zipTree) }) { exclude("META-INF/MANIFEST.MF") }
+tasks.withType<Detekt>().configureEach {
+  mustRunAfter(pluginDevKit.generateTests, "generateTestsJs")
+  exclude { "test-gen" in it.file.path }
 }
