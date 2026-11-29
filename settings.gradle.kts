@@ -54,5 +54,7 @@ include(
   ":compiler-compat:k240",
   ":compiler-tests",
   ":gradle-plugin",
-  ":runtime",
 )
+
+// Built with an older Kotlin version than the rest
+includeBuild("runtime")

@@ -28,6 +28,16 @@
       "commitMessageTopic": "Kotlin prerelease"
     },
     {
+      // Stays on the oldest supported Kotlin version, and libraries it can read
+      "matchFileNames": ["runtime/settings.gradle.kts"],
+      "matchPackageNames": [
+        "/^org\\.jetbrains\\.kotlin[.:]/",
+        "/^org\\.jetbrains\\.kotlinx:kotlinx-serialization-/",
+        "/^io\\.github\\.pdvrieze\\.xmlutil:/"
+      ],
+      "enabled": false
+    },
+    {
       // Deliberately unsupported Kotlin version, for the Gradle plugin's version check test
       "matchFileNames": ["gradle-plugin/build.gradle.kts"],
       "matchPackageNames": ["gradle-plugin", "org.jetbrains.kotlin:kotlin-gradle-plugin"],

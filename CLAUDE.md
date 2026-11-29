@@ -5,9 +5,14 @@ has the user-facing behaviour.
 
 ## Modules
 
-- `runtime` - KMP. `@Fallback` and `FallbackEnumSerializer`, the base class of the generated serializers.
+- `runtime` - KMP. `@Fallback` and `FallbackEnumSerializer`, the base class of the generated serializers. A separate
+  build on the oldest supported Kotlin version, since older compilers can't read klibs from newer ones. The root build
+  includes it, and `runtime/settings.gradle.kts` sets its versions. `runtime/gradle.properties` is a symlink to the
+  root one.
 - `compiler` - K2 plugin. FIR generates the nested `$serializer` object and reports misuse, IR fills in its
   constructor.
+- `compiler-compat` - interface over compiler APIs that differ between Kotlin versions. `k230` and `k240` implement it,
+  and `compiler` picks one at runtime and bundles them into its jar.
 - `gradle-plugin` - applies the compiler plugin and adds the `runtime` dependency.
 - `compiler-tests` - tests on JetBrains' compiler test framework.
 - `build-logic` - `fallback.convention`: JDK toolchain from `.java-version`, warnings as errors, and detekt with
@@ -47,6 +52,7 @@ scripts/ktfmt.sh                                   # format files changed since 
 - The build uses `kotlin` in `gradle/libs.versions.toml`. `kotlin-versions.txt` lists the versions
   that CI tests and the Gradle plugin accepts. Stick to compiler APIs that exist in all of them, and avoid inline
   compiler helpers, since their bodies get copied into the plugin.
+- Root tasks like `check` only reach `runtime` through the list in the root `build.gradle.kts`.
 - Renovate bumps the Beta or RC line in `kotlin-versions.txt`.
 - `.github/workflows/kotlin-dev.yml` tests the latest Kotlin dev build daily and opens an issue when it fails. Dev
   versions resolve from JetBrains' bootstrap repo, e.g. `-Pfallback.testKotlinVersion=2.5.0-dev-7359`.

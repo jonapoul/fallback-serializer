@@ -1,33 +1,24 @@
-@file:OptIn(ExperimentalWasmDsl::class)
+@file:OptIn(ExperimentalAbiValidation::class, ExperimentalWasmDsl::class)
 
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_3
-import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
+  alias(libs.plugins.detekt) apply false
   alias(libs.plugins.kotlin.multiplatform)
+  alias(libs.plugins.licensee) apply false
   alias(libs.plugins.publish)
+  alias(libs.plugins.straitjacket) apply false
   id("fallback.convention")
 }
 
+// detekt brings its own newer kotlinx.serialization
+straitjacket { ignoredConfigurations.add("detekt") }
+
+mavenPublishing { pom { name = "Fallback Serializer Runtime" } }
+
 kotlin {
-  // So consumers on the oldest supported Kotlin version can read the runtime
-  compilerOptions {
-    languageVersion.set(KOTLIN_2_3)
-    apiVersion.set(KOTLIN_2_3)
-  }
-  targets.configureEach {
-    if (platformType != KotlinPlatformType.jvm && platformType != KotlinPlatformType.common) {
-      compilations.configureEach {
-        compileTaskProvider.configure {
-          compilerOptions.freeCompilerArgs.addAll(
-            "-Xklib-abi-version=2.3.0",
-            "-Xklib-ir-inliner=disabled",
-          )
-        }
-      }
-    }
-  }
+  abiValidation { enabled = true }
 
   // Every target kotlinx.serialization supports, apart from ones deprecated in Kotlin
   androidNativeArm32()
@@ -54,13 +45,11 @@ kotlin {
 
   sourceSets {
     commonMain.dependencies {
-      // Not published, since consumers on JS and Wasm need the stdlib to match their own compiler
-      compileOnly(kotlin("stdlib"))
-      api(libs.kotlinx.serialization.floor)
+      implementation(kotlin("stdlib"))
+      api(libs.kotlinx.serialization.core)
     }
 
     commonTest.dependencies {
-      implementation(kotlin("stdlib"))
       implementation(kotlin("test"))
       implementation(libs.kotlinx.serialization.cbor)
       implementation(libs.kotlinx.serialization.json)
@@ -69,3 +58,8 @@ kotlin {
     }
   }
 }
+
+tasks.check { dependsOn("checkLegacyAbi") }
+
+// Same name as in newer Kotlin Gradle plugins
+tasks.register("updateKotlinAbi") { dependsOn("updateLegacyAbi") }

@@ -81,9 +81,9 @@ dependencies {
   testRuntimeOnly(libs.junit.launcher)
 
   testRepoJars(project(":compiler"))
-  testRepoJars(project(":runtime"))
+  testRepoJars(libs.fallback.runtime)
 
-  oldKotlinPluginClasspath(kotlin("gradle-plugin", "2.3.21"))
+  oldKotlinPluginClasspath(kotlin("gradle-plugin", "2.2.21"))
 }
 
 val testRepo =

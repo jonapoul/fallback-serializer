@@ -48,7 +48,7 @@ dependencies {
   testImplementation(kotlin("stdlib"))
   testImplementation(kotlin("test-junit5"))
 
-  testLibraries(project(":runtime"))
+  testLibraries(libs.fallback.runtime)
   testLibraries(libs.kotlinx.serialization.json)
 
   testRuntimeOnly(libs.junit4)

@@ -52,7 +52,12 @@ dependencies {
   listOf(":compiler-compat", ":compiler-compat:k230", ":compiler-compat:k240").forEach { path ->
     compileOnly(project(path))
     compat(project(path))
+    testImplementation(project(path))
   }
+
+  testImplementation(kotlin("compiler"))
+  testImplementation(kotlin("test-junit5"))
+  testRuntimeOnly(libs.junit.launcher)
 }
 
 tasks.jar {

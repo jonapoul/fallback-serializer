@@ -104,13 +104,18 @@ The runtime supports every platform that kotlinx.serialization does.
 
 The plugin needs the K2 compiler. Compiler plugins use internal compiler APIs, so each release only supports the Kotlin versions it's tested against:
 
-| Fallback   | Kotlin                |
-|------------|-----------------------|
-| 0.1.0      | 2.4.20                |
-| 0.2.0      | 2.4.20                |
-| 0.3.0      | 2.4.0, 2.4.10, 2.4.20 |
+| Fallback | Kotlin         |
+|----------|----------------|
+| 0.1.0    | 2.4.20         |
+| 0.2.0    | 2.4.20         |
+| 0.3.0    | 2.4.0 - 2.4.20 |
+| 0.3.1    | 2.4.0 - 2.4.20 |
+| 0.4.0    | 2.4.0 - 2.4.21 |
+| 0.5.0    | 2.3.0 - 2.4.21 |
 
 The Gradle plugin warns on any other Kotlin version, since the compiler plugin might not work with it. To hide the warning, set `fallback.skipKotlinVersionCheck=true` in `gradle.properties`.
+
+With Kotlin 2.3 on JS, Wasm or Native, use kotlinx.serialization 1.11.0 or older. Later versions are built with Kotlin 2.4, which 2.3 can't read.
 
 ## Usage
 
