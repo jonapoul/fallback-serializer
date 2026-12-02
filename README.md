@@ -110,7 +110,7 @@ The plugin needs the K2 compiler. Compiler plugins use internal compiler APIs, s
 | 0.3.0    | 2.4.0 - 2.4.20 |
 | 0.3.1    | 2.4.0 - 2.4.20 |
 | 0.4.0    | 2.4.0 - 2.4.21 |
-| 0.5.0    | 2.3.0 - 2.4.21 |
+| 0.5.0    | 2.3.0 - 2.5.0  |
 
 The Gradle plugin warns on any other Kotlin version, since the compiler plugin might not work with it. To hide the warning, set `fallback.skipKotlinVersionCheck=true` in `gradle.properties`.
 
