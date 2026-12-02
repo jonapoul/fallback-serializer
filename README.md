@@ -7,7 +7,6 @@
 ![JS](https://img.shields.io/badge/-js-F8DB5D)
 ![WasmJS](https://img.shields.io/badge/-wasmJs-624FE8)
 ![WasmWASI](https://img.shields.io/badge/-wasmWasi-624FE8)
-![Android Native](https://img.shields.io/badge/-androidNative-6EDB8D)
 ![iOS](https://img.shields.io/badge/-ios-CDCDCD)
 ![macOS](https://img.shields.io/badge/-macos-111111)
 ![tvOS](https://img.shields.io/badge/-tvos-808080)
