@@ -125,7 +125,7 @@ The generated serializer is applied automatically, so a plain `@Serializable` is
 ### Behaviour
 
 - **Formats:** tested with JSON, CBOR, ProtoBuf and [XML](https://github.com/pdvrieze/xmlutil). With ProtoBuf, which encodes enums as numbers, an unknown number decodes to the fallback.
-- **Wrong types still fail:** only unknown strings decode to the fallback. A value of the wrong type, like `123` or `null`, still fails to decode, except with `Json.decodeFromJsonElement`, which decodes it to the fallback too.
+- **Wrong types still fail:** only unknown strings decode to the fallback. A value of the wrong type, like `123` or `null`, still fails to decode.
 - **Annotations:** `@JsonNames` and other `@SerialInfo` annotations on the enum and its entries still work.
 - **Multiplatform:** with `expect`/`actual` enums, only the actual enum needs the `@Fallback` entry. Decoding from common code still uses the fallback.
 - **Encoding is lossy:** encoding the fallback entry writes its own name, not the value that was decoded:
@@ -202,7 +202,9 @@ The Gradle plugin warns on any other Kotlin version, since the compiler plugin m
 
 With Kotlin 2.3 on JS, Wasm or Native, use kotlinx.serialization 1.11.0 or older. Later versions are built with Kotlin 2.4, which 2.3 can't read.
 
-The project is pre-1.0. The `@Fallback` annotation and its behaviour are not expected to change.
+## Known limitations
+
+- With `Json.decodeFromJsonElement`, values of the wrong type, like `123` or `null` in a non-nullable property, also decode to the fallback instead of failing. The JSON tree decoder reads any primitive as a string, so the serializer can't tell them apart from unknown names.
 
 ## Removing the plugin
 
