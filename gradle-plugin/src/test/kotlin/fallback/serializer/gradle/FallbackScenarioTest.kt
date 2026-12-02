@@ -40,7 +40,7 @@ abstract class FallbackScenarioTest : ScenarioTest() {
         }
       }
       """
-        .trimIndent()
+        .trimIndent(),
     )
   }
 }

@@ -39,7 +39,7 @@ internal class FallbackFirDeclarationGenerationExtension(session: FirSession) :
     if (name !in owner.serializerNames()) return null
     return createNestedClass(owner, name, FallbackSerializerPluginKey, OBJECT) {
         superType(
-          ClassIds.FallbackEnumSerializer.createConeType(session, arrayOf(owner.constructType()))
+          ClassIds.FallbackEnumSerializer.createConeType(session, arrayOf(owner.constructType())),
         )
       }
       .symbol

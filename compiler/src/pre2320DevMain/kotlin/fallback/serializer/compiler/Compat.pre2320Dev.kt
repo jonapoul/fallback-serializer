@@ -10,5 +10,5 @@ internal actual fun IrPluginContext.findClassCompat(classId: ClassId): IrClassSy
   referenceClass(classId)
 
 internal actual fun IrPluginContext.findFunctionsCompat(
-  callableId: CallableId
+  callableId: CallableId,
 ): Collection<IrSimpleFunctionSymbol> = referenceFunctions(callableId)

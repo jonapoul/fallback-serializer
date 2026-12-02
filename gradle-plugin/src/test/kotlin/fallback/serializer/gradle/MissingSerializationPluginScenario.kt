@@ -17,7 +17,7 @@ class MissingSerializationPluginScenario : FallbackScenarioTest() {
         id("$PLUGIN_ID")
       }
       """
-        .trimIndent()
+        .trimIndent(),
     )
   }
 
@@ -27,7 +27,7 @@ class MissingSerializationPluginScenario : FallbackScenarioTest() {
       .buildsSuccessfully()
       .outputContains(
         "Fallback Serializer: root project 'test-project' doesn't apply " +
-          "org.jetbrains.kotlin.plugin.serialization, so the generated serializers won't be used"
+          "org.jetbrains.kotlin.plugin.serialization, so the generated serializers won't be used",
       )
   }
 }

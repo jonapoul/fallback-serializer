@@ -24,7 +24,7 @@ class MissingFallbackPluginScenario : FallbackScenarioTest() {
         implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:$KOTLINX_SERIALIZATION_VERSION")
       }
       """
-        .trimIndent()
+        .trimIndent(),
     )
 
     "src/main/kotlin/LogLevel.kt"(
@@ -38,7 +38,7 @@ class MissingFallbackPluginScenario : FallbackScenarioTest() {
         @Fallback Unrecognised,
       }
       """
-        .trimIndent()
+        .trimIndent(),
     )
   }
 
@@ -49,7 +49,7 @@ class MissingFallbackPluginScenario : FallbackScenarioTest() {
       .taskFailed(":compileKotlin")
       .outputContains(
         "@Fallback does nothing without the compiler plugin. Apply the " +
-          "dev.jonpoulton.fallbackserializer Gradle plugin."
+          "dev.jonpoulton.fallbackserializer Gradle plugin.",
       )
   }
 }

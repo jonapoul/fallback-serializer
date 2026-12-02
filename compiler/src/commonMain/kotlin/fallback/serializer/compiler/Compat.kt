@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.name.Name
 internal expect fun IrPluginContext.findClassCompat(classId: ClassId): IrClassSymbol?
 
 internal expect fun IrPluginContext.findFunctionsCompat(
-  callableId: CallableId
+  callableId: CallableId,
 ): Collection<IrSimpleFunctionSymbol>
 
 // Kotlin 2.4.0 dropped the session parameter
