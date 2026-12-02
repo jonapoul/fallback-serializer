@@ -25,15 +25,16 @@ internal object FallbackActualEntryChecker : FirClassChecker(Platform) {
     if (!declaration.status.isActual) return
     val expect = declaration.symbol.getSingleMatchedExpectForActualOrNull() as? FirClassSymbol<*>
     val expectEntry =
-      expect?.declarationSymbols?.filterIsInstance<FirEnumEntrySymbol>()?.firstOrNull {
-        it.hasAnnotation(ClassIds.Fallback, context.session)
-      }
+      expect?.run {
+        declarationSymbols.filterIsInstance<FirEnumEntrySymbol>().firstOrNull {
+          it.hasAnnotation(ClassIds.Fallback, context.session)
+        }
+      } ?: return
     val actualEntry =
       declaration.symbol.declarationSymbols.filterIsInstance<FirEnumEntrySymbol>().firstOrNull {
         context.session.predicateBasedProvider.matches(FallbackPredicate, it)
       }
     when {
-      expectEntry == null -> Unit
       actualEntry == null ->
         reporter.reportOn(
           source = declaration.source,
