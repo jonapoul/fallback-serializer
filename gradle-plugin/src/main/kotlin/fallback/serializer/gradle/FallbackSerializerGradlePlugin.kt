@@ -19,7 +19,7 @@ public class FallbackSerializerGradlePlugin : KotlinCompilerPluginSupportPlugin 
         target.logger.warn(
           "Fallback Serializer $VERSION is tested against Kotlin ${KOTLIN_VERSIONS.joinToString()}, " +
             "but ${target.displayName} uses Kotlin ${kotlin.pluginVersion}. Set " +
-            "$SKIP_VERSION_CHECK_PROPERTY=true to hide this warning"
+            "$SKIP_VERSION_CHECK_PROPERTY=true to hide this warning",
         )
       }
     }
@@ -30,7 +30,7 @@ public class FallbackSerializerGradlePlugin : KotlinCompilerPluginSupportPlugin 
       if (!target.pluginManager.hasPlugin(SERIALIZATION_PLUGIN_ID)) {
         target.logger.warn(
           "Fallback Serializer: ${target.displayName} doesn't apply $SERIALIZATION_PLUGIN_ID, so the " +
-            "generated serializers won't be used"
+            "generated serializers won't be used",
         )
       }
     }
@@ -39,7 +39,7 @@ public class FallbackSerializerGradlePlugin : KotlinCompilerPluginSupportPlugin 
   override fun isApplicable(kotlinCompilation: KotlinCompilation<*>): Boolean = true
 
   override fun applyToCompilation(
-    kotlinCompilation: KotlinCompilation<*>
+    kotlinCompilation: KotlinCompilation<*>,
   ): Provider<List<SubpluginOption>> {
     kotlinCompilation.defaultSourceSet.dependencies { implementation("$GROUP:runtime:$VERSION") }
 

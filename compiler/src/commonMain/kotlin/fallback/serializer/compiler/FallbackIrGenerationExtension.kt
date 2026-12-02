@@ -45,7 +45,7 @@ internal class FallbackIrGenerationExtension : IrGenerationExtension {
             }
             return super.visitConstructor(declaration)
           }
-        }
+        },
     )
   }
 

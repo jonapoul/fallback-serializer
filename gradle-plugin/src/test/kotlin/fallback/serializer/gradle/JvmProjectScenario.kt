@@ -28,7 +28,7 @@ class JvmProjectScenario : FallbackScenarioTest() {
         mainClass = "MainKt"
       }
       """
-        .trimIndent()
+        .trimIndent(),
     )
 
     "src/main/kotlin/Main.kt"(
@@ -47,7 +47,7 @@ class JvmProjectScenario : FallbackScenarioTest() {
         println("Decoded: " + Json.decodeFromString<LogLevel>("\"Trace\""))
       }
       """
-        .trimIndent()
+        .trimIndent(),
     )
   }
 
