@@ -1,6 +1,5 @@
 import dev.detekt.gradle.Detekt
 import org.gradle.api.tasks.PathSensitivity.RELATIVE
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_3
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
@@ -45,12 +44,6 @@ pluginDevKit {
 
 kotlin {
   @OptIn(ExperimentalAbiValidation::class) abiValidation()
-
-  compilerOptions {
-    // The plugin runs on the compiler's own stdlib, which can be as old as the oldest supported
-    // Kotlin version
-    apiVersion.set(KOTLIN_2_3)
-  }
 
   sourceSets.named("commonTestFixtures") {
     dependencies { implementation(kotlin("serialization-compiler-plugin")) }
