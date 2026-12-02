@@ -63,7 +63,7 @@ class FallbackEnumSerializerTest {
   fun `decodes non-string json elements as fallback`() {
     for (value in listOf("123", "true", "null", "{\"a\":1}", "[\"Pending\"]")) {
       assertEquals(
-        expected = listOf(Unknown, Pending),
+        expected = listOf<OrderStatus>(Unknown, Pending),
         actual =
           Json.decodeFromJsonElement(
             ListSerializer(StatusSerializer),
