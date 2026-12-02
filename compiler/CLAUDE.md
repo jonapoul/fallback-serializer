@@ -6,10 +6,10 @@ Add or remove a file under `src/commonTest/data/{box,diagnostic,withoutPlugin}`,
 regenerated first, into `build/test-gen/<target>`, which isn't checked in.
 
 ```bash
-./gradlew :compiler:k2421Test                      # on one version
+./gradlew :compiler:k250Test                       # on one version
 ./gradlew :compiler:allTests                       # on every version
 ./gradlew :compiler:generateTests                  # only generate
-./gradlew :compiler:k2421Test -PupdateTestData     # write expected diagnostics
+./gradlew :compiler:k250Test -PupdateTestData      # write expected diagnostics
 ```
 
 - Only use `-PupdateTestData` with the pinned Kotlin version. The others run on a copy of the test data in `build`, so
