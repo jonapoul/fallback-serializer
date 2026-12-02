@@ -176,7 +176,8 @@ internal class FallbackIrGenerationExtension : IrGenerationExtension {
 
   // Not getAnnotationArgumentValue, which is inline and reads arguments differently before 2.4.20
   private fun IrMutableAnnotationContainer.serialName(): String? {
-    val annotation = annotations.firstOrNull { it.type.classFqName == FqNames.SerialName }
-    return (annotation?.arguments?.firstOrNull() as? IrConst)?.value as? String
+    val annotation =
+      annotations.firstOrNull { it.type.classFqName == FqNames.SerialName } ?: return null
+    return (annotation.arguments.firstOrNull() as? IrConst)?.value as? String
   }
 }

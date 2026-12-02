@@ -21,7 +21,7 @@ import kotlinx.serialization.encoding.Encoder
 public open class FallbackEnumSerializer<E : Enum<E>>(
   serialName: String,
   private val values: Array<E>,
-  private val valueSerialNames: Map<E, String>,
+  valueSerialNames: Map<E, String>,
   private val fallbackValue: E,
   valueAnnotations: Map<E, List<Annotation>> = emptyMap(),
   annotations: List<Annotation> = emptyList(),
