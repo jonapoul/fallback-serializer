@@ -101,9 +101,9 @@ class FallbackEnumSerializerTest {
     val serializer =
       FallbackEnumSerializer(
         serialName = "OrderStatus",
-        values = arrayOf(OrderStatus.Pending, OrderStatus.Unknown),
+        values = arrayOf<OrderStatus>(Pending, Unknown),
         valueSerialNames = emptyMap(),
-        fallbackValue = OrderStatus.Unknown,
+        fallbackValue = Unknown,
       )
     val error =
       assertFailsWith<IllegalStateException> {
@@ -177,11 +177,11 @@ class FallbackEnumSerializerTest {
     val serializer =
       FallbackEnumSerializer<OrderStatus>(serialName = "OrderStatus", fallbackValue = Unknown)
     assertEquals(
-      expected = OrderStatus.Shipped,
+      expected = Shipped,
       actual = Json.decodeFromString(serializer, "\"Shipped\""),
     )
     assertEquals(
-      expected = OrderStatus.Unknown,
+      expected = Unknown,
       actual = Json.decodeFromString(serializer, "\"in_transit\""),
     )
   }
