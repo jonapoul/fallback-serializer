@@ -25,8 +25,8 @@ has the user-facing behaviour.
 
 ```bash
 ./gradlew :compiler:allTests                       # on every version
-./gradlew :compiler:k2421Test                      # on one version
-./gradlew :compiler:k2421Test -PupdateTestData     # rewrite expected diagnostics
+./gradlew :compiler:k250Test                       # on one version
+./gradlew :compiler:k250Test -PupdateTestData      # rewrite expected diagnostics
 ./gradlew :runtime:jvmTest
 ./gradlew :gradle-plugin:test                      # TestKit scenarios, using blueprint's test framework
 ./gradlew -p build-logic check

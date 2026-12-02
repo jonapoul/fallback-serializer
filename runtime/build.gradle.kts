@@ -21,10 +21,6 @@ kotlin {
   abiValidation { enabled = true }
 
   // Every target kotlinx.serialization supports, apart from ones deprecated in Kotlin
-  androidNativeArm32()
-  androidNativeArm64()
-  androidNativeX64()
-  androidNativeX86()
   iosArm64()
   iosSimulatorArm64()
   iosX64()
@@ -38,7 +34,6 @@ kotlin {
   tvosSimulatorArm64()
   wasmJs { nodejs() }
   wasmWasi { nodejs() }
-  watchosArm32()
   watchosArm64()
   watchosDeviceArm64()
   watchosSimulatorArm64()
