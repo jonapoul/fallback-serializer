@@ -95,14 +95,14 @@ if [ "$FORCE" = true ]; then
     echo "Formatting all Kotlin files (mode: $MODE)"
     run_ktfmt() {
         # Compiler test data holds diagnostic markup that isn't valid Kotlin
-        find . \( -type d -name build -o -path ./compiler-tests/src/test/data \) -prune -o -type f \( -name "*.kt" -o -name "*.kts" \) -print0 | xargs -0 "$@"
+        find . \( -type d -name build -o -path ./compiler/src/commonTest/data \) -prune -o -type f \( -name "*.kt" -o -name "*.kts" \) -print0 | xargs -0 "$@"
     }
 else
     BASE_BRANCH="main"
     MERGE_BASE=$(git_merge_base "$BASE_BRANCH")
     MERGE_BASE_SHORT=$(git_short_sha "$MERGE_BASE")
     # Shared change detection returns all files; ktfmt only formats Kotlin sources
-    CHANGED_FILES=$(git_changed_files "$MERGE_BASE" | grep -E '\.kts?$' | grep -v '^compiler-tests/src/test/data/' || true)
+    CHANGED_FILES=$(git_changed_files "$MERGE_BASE" | grep -E '\.kts?$' | grep -v '^compiler/src/commonTest/data/' || true)
     FILE_COUNT=$(echo "$CHANGED_FILES" | grep -c . || true)
 
     if [ "$FILE_COUNT" -eq 0 ]; then

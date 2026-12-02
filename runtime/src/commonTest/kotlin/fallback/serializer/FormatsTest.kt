@@ -37,7 +37,7 @@ class FormatsTest {
   // ProtoBuf encodes enums by index rather than by name
   @Test fun `decodes unknown protobuf value as fallback`() = checkBinary(ProtoBuf)
 
-  @Test fun `decodes unknown xml value as fallback`() = checkString(XML.v1)
+  @Test fun `decodes unknown xml value as fallback`() = checkString(XML)
 
   private fun checkBinary(format: BinaryFormat) {
     assertEquals(

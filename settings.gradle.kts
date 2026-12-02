@@ -47,4 +47,10 @@ develocity.buildScan {
   uploadInBackground = false
 }
 
-include(":compiler", ":compiler-tests", ":gradle-plugin", ":runtime")
+include(
+  ":compiler",
+  ":gradle-plugin",
+)
+
+// Built with an older Kotlin version than the rest
+includeBuild("runtime")

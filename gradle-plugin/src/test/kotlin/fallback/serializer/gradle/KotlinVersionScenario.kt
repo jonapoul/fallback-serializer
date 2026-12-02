@@ -33,7 +33,7 @@ class KotlinVersionScenario : FallbackScenarioTest() {
       .buildsSuccessfully()
       .outputContains(
         "Fallback Serializer $VERSION is tested against Kotlin ${KOTLIN_VERSIONS.joinToString()}, " +
-          "but root project 'test-project' uses Kotlin 2.3.21. Set " +
+          "but root project 'test-project' uses Kotlin 2.2.21. Set " +
           "fallback.skipKotlinVersionCheck=true to hide this warning"
       )
   }

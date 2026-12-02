@@ -11,6 +11,7 @@ import dev.detekt.gradle.extensions.DetektExtension
 import dev.detekt.gradle.plugin.DetektPlugin
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.file.Directory
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.tasks.testing.AbstractTestTask
 import org.gradle.api.tasks.testing.Test
@@ -43,8 +44,14 @@ class Convention : Plugin<Project> {
     target.configurePublishing()
   }
 
+  // runtime is its own build, one level down
+  private fun Project.repoDirectory(): Directory =
+    with(isolated.rootProject) {
+      if (name == "runtime") projectDirectory.dir("..") else projectDirectory
+    }
+
   private fun Project.configureKotlin() {
-    val javaFile = isolated.rootProject.projectDirectory.file(".java-version")
+    val javaFile = repoDirectory().file(".java-version")
     val jdkVersion = providers.fileContents(javaFile).asText.map { it.trim().toInt() }
 
     extensions.configure(KotlinBaseExtension::class.java) { e ->
@@ -69,7 +76,7 @@ class Convention : Plugin<Project> {
     pluginManager.apply(DetektPlugin::class.java)
 
     extensions.configure(DetektExtension::class.java) { e ->
-      e.config.from(isolated.rootProject.projectDirectory.file("config/detekt.yml"))
+      e.config.from(repoDirectory().file("config/detekt.yml"))
       e.baseline.set(file("detekt-baseline.xml"))
       e.buildUponDefaultConfig.set(true)
       e.allRules.set(true)
@@ -132,7 +139,11 @@ class Convention : Plugin<Project> {
     pluginManager.withPlugin("com.vanniktech.maven.publish") {
       extensions.configure(KotlinProjectExtension::class.java) { e ->
         e.explicitApi()
-        e.abiValidation()
+      }
+
+      // runtime sets this up itself, since its Kotlin version has a different API for it
+      pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+        extensions.configure(KotlinProjectExtension::class.java) { e -> e.abiValidation() }
       }
 
       // checkSigningConfiguration needs a real key, so CI runs it as its own step rather than

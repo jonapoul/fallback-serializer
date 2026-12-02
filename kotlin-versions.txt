@@ -4,6 +4,10 @@
 #
 # Renovate bumps Betas and RCs, so a new pre-release only lands once it passes CI.
 
+2.3.0
+2.3.10
+2.3.20
+2.3.21
 2.4.0
 2.4.10
 2.4.20

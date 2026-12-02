@@ -41,8 +41,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: compiler-tests
-            command: ./gradlew :compiler-tests:test
+          - name: compiler
+            command: ./gradlew :compiler:defaultTest
           - name: sample
             command: ./gradlew -p sample check -Pfallback.skipKotlinVersionCheck=true
     steps:

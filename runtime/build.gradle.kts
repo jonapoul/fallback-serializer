@@ -1,14 +1,25 @@
-@file:OptIn(ExperimentalWasmDsl::class)
+@file:OptIn(ExperimentalAbiValidation::class, ExperimentalWasmDsl::class)
 
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
+  alias(libs.plugins.detekt) apply false
   alias(libs.plugins.kotlin.multiplatform)
+  alias(libs.plugins.licensee) apply false
   alias(libs.plugins.publish)
+  alias(libs.plugins.straitjacket) apply false
   id("fallback.convention")
 }
 
+// detekt brings its own newer kotlinx.serialization
+straitjacket { ignoredConfigurations.add("detekt") }
+
+mavenPublishing { pom { name = "Fallback Serializer Runtime" } }
+
 kotlin {
+  abiValidation { enabled = true }
+
   // Every target kotlinx.serialization supports, apart from ones deprecated in Kotlin
   androidNativeArm32()
   androidNativeArm64()
@@ -34,7 +45,7 @@ kotlin {
 
   sourceSets {
     commonMain.dependencies {
-      api(kotlin("stdlib"))
+      implementation(kotlin("stdlib"))
       api(libs.kotlinx.serialization.core)
     }
 
@@ -47,3 +58,8 @@ kotlin {
     }
   }
 }
+
+tasks.check { dependsOn("checkLegacyAbi") }
+
+// Same name as in newer Kotlin Gradle plugins
+tasks.register("updateKotlinAbi") { dependsOn("updateLegacyAbi") }

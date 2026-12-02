@@ -29,7 +29,12 @@ kotlin {
 
   sourceSets {
     commonMain.dependencies { implementation(libs.kotlinx.serialization.json) }
-    commonTest.dependencies { implementation(kotlin("test")) }
+    commonTest.dependencies {
+      implementation(kotlin("test"))
+      implementation(libs.kotlinx.serialization.cbor)
+      implementation(libs.kotlinx.serialization.protobuf)
+      implementation(libs.xmlutil)
+    }
   }
 }
 
