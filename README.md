@@ -98,7 +98,7 @@ json.decodeFromString<Order>("""{"withDefault":"Refunded","withoutDefault":"Refu
 Compiler plugins depend on internal compiler APIs, so the risk is being stuck on an old Kotlin version. Three things keep that risk low:
 
 - Every supported Kotlin version is tested in CI, and a [daily job](.github/workflows/kotlin-dev.yml) tests the latest Kotlin dev build, so breakage shows up before a Kotlin release, not after.
-- One plugin release supports a range of Kotlin versions (currently 2.3.0 - 2.5.0), so you don't need to upgrade the two together.
+- One plugin release supports [a range of Kotlin versions](#compatibility), so you don't need to upgrade the two together.
 - Leaving is cheap. See [Removing the plugin](#removing-the-plugin).
 
 ## Usage
