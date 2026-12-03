@@ -68,17 +68,15 @@ See [Compatibility](#compatibility) for the supported Kotlin versions.
 
 ### ...write a `KSerializer`?
 
-You can, and for one enum that might be fine. Once you have several, the boilerplate builds up, and the usual versions get things wrong that this plugin gets right:
+You can, and for one enum that might be fine. Once you have several, the boilerplate builds up, and a typical hand-written one misses things the plugin handles:
 
-|                                                            | Hand-written string serializer | Generic `EnumWithFallbackSerializer` | This plugin |
-|------------------------------------------------------------|:------------------------------:|:------------------------------------:|:-----------:|
-| Code per enum                                              |        Whole serializer        | Subclass + `@Serializable(with = …)` | `@Fallback` |
-| `@SerialName` on entries                                   |           By hand              |              Usually               |     Yes     |
-| `@JsonNames` and other `@SerialInfo` annotations           |              No                |                  No                  |     Yes     |
-| Descriptor kind is `ENUM` (needed for ProtoBuf, schemas)   |   No, usually `STRING`         |                Varies                |     Yes     |
-| Misuse caught at compile time                              |              No                |                  No                  |     Yes     |
+|                                                  | Hand-written string serializer | This plugin |
+|--------------------------------------------------|--------------------------------|-------------|
+| Code per enum                                    | Whole serializer               | `@Fallback` |
+| `@JsonNames` and other `@SerialInfo` annotations | No                             | Yes         |
+| Descriptor kind (matters for ProtoBuf, schemas)  | Usually `STRING`               | `ENUM`      |
 
-The plugin generates the same serializer you'd write by hand, from the enum's own declaration, so it can't drift out of sync when entries are added or renamed.
+The plugin builds the serializer from the enum's own declaration, so it stays in sync when entries are added or renamed.
 
 ### ...use `coerceInputValues`?
 
