@@ -208,7 +208,13 @@ With Kotlin 2.3 on JS, Wasm or Native, use kotlinx.serialization 1.11.0 or older
 
 ## Removing the plugin
 
-If you need to drop the plugin, for example to upgrade Kotlin before a compatible release is out, `FallbackEnumSerializer` works without it. Remove the Gradle plugin, keep the `runtime` dependency, remove `@Fallback`, and write what the plugin would have generated:
+If you need to drop the plugin, for example to upgrade Kotlin before a compatible release is out, `FallbackEnumSerializer` works without it. Remove the Gradle plugin and `@Fallback`, add the `runtime` dependency yourself, since the Gradle plugin was adding it, and write what the plugin would have generated:
+
+```kotlin
+dependencies {
+  implementation("dev.jonpoulton.fallbackserializer:runtime:<version>")
+}
+```
 
 ```kotlin
 @Serializable(with = OrderStatusSerializer::class)
