@@ -123,7 +123,7 @@ The generated serializer is applied automatically, so a plain `@Serializable` is
 ### Behaviour
 
 - **Formats:** tested with JSON, CBOR, ProtoBuf and [XML](https://github.com/pdvrieze/xmlutil). With ProtoBuf, which encodes enums as numbers, an unknown number decodes to the fallback.
-- **Wrong types still fail:** only unknown strings decode to the fallback. A value of the wrong type, like `123` or `null`, still fails to decode.
+- **Wrong types still fail:** only unknown strings decode to the fallback. A value of the wrong type, like `123` or `null`, still fails to decode, except with `Json.decodeFromJsonElement` (see [Known limitations](#known-limitations)).
 - **Annotations:** `@JsonNames` and other `@SerialInfo` annotations on the enum and its entries still work.
 - **Multiplatform:** with `expect`/`actual` enums, only the actual enum needs the `@Fallback` entry. Decoding from common code still uses the fallback.
 - **Encoding is lossy:** encoding the fallback entry writes its own name, not the value that was decoded:
