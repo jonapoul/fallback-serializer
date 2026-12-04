@@ -198,6 +198,8 @@ The plugin needs the K2 compiler. Each release supports the Kotlin versions it's
 
 The Gradle plugin warns on any other Kotlin version, since the compiler plugin might not work with it. To hide the warning, set `fallback.skipKotlinVersionCheck=true` in `gradle.properties`.
 
+The jars run on Java 8 and newer, from 0.6.0. 0.5.0 and older need Java 21.
+
 With Kotlin 2.3 on JS, Wasm or Native, use kotlinx.serialization 1.11.0 or older. Later versions are built with Kotlin 2.4, which 2.3 can't read.
 
 ## Known limitations

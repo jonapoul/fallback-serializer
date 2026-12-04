@@ -14,7 +14,7 @@ has the user-facing behaviour.
   `kotlin-versions.txt` and puts them all in one jar. Compiler APIs that differ between versions are `expect`/`actual`
   in `pre*Main` and `post*Main`. Also has the tests, on JetBrains' compiler test framework.
 - `gradle-plugin` - applies the compiler plugin and adds the `runtime` dependency.
-- `build-logic` - `fallback.convention`: JDK toolchain from `.java-version`, warnings as errors, and detekt with
+- `build-logic` - `fallback.convention`: JDK toolchain from `.java-version`, Java 8 bytecode, warnings as errors, and detekt with
   `config/detekt.yml` (adds `detektCheck`).
 - `sample` - separate build that applies the Gradle plugin from this build via `includeBuild("..")`, then runs tests on
   jvm, js, wasmJs and linuxX64. Checks the generated code on every backend.
