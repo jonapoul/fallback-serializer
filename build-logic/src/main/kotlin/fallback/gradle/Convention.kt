@@ -9,11 +9,9 @@ import app.cash.licensee.UnusedAction
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.extensions.DetektExtension
 import dev.detekt.gradle.plugin.DetektPlugin
-import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.file.Directory
-import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.api.tasks.testing.AbstractTestTask
@@ -73,19 +71,18 @@ class Convention : Plugin<Project> {
       }
     }
 
-    // Built on a newer JDK, but runs on older ones: users' builds and apps
+    // Built on a newer JDK, but runs on older ones: users' builds and apps. Tests stay on the
+    // toolchain's version, since test libraries like JUnit 6 need newer ones.
     tasks.withType(KotlinJvmCompile::class.java).configureEach { t ->
-      t.compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_1_8)
-        freeCompilerArgs.add("-Xjdk-release=$JVM_TARGET")
+      if (!t.name.contains("Test")) {
+        t.compilerOptions {
+          jvmTarget.set(JvmTarget.JVM_1_8)
+          freeCompilerArgs.add("-Xjdk-release=$JVM_TARGET")
+        }
       }
     }
-    tasks.withType(JavaCompile::class.java).configureEach { t -> t.options.release.set(JVM_TARGET) }
-    pluginManager.withPlugin("java") {
-      extensions.configure(JavaPluginExtension::class.java) { e ->
-        e.sourceCompatibility = JavaVersion.toVersion(JVM_TARGET)
-        e.targetCompatibility = JavaVersion.toVersion(JVM_TARGET)
-      }
+    tasks.withType(JavaCompile::class.java).configureEach { t ->
+      if (!t.name.contains("Test")) t.options.release.set(JVM_TARGET)
     }
 
     tasks.register("compileAll") { t ->
