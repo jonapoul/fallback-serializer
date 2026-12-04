@@ -2,9 +2,13 @@ import org.gradle.api.attributes.Category.CATEGORY_ATTRIBUTE
 import org.gradle.api.attributes.Category.LIBRARY
 import org.gradle.api.attributes.Usage.JAVA_RUNTIME
 import org.gradle.api.attributes.Usage.USAGE_ATTRIBUTE
+import org.gradle.api.attributes.java.TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE
 import org.gradle.api.tasks.PathSensitivity.RELATIVE
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.Companion.attribute
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.jvm
+
+// Matches JVM_TARGET in build-logic
+val OLDEST_JDK = 8
 
 plugins {
   `java-gradle-plugin`
@@ -57,8 +61,36 @@ val testRepoClasspath =
       attribute(CATEGORY_ATTRIBUTE, objects.named(LIBRARY))
       attribute(USAGE_ATTRIBUTE, objects.named(JAVA_RUNTIME))
       attribute(attribute, jvm)
+      // Fails to resolve if a jar says it needs a newer JDK
+      attribute(TARGET_JVM_VERSION_ATTRIBUTE, OLDEST_JDK)
     }
   }
+
+// Our own jar, resolved the same way
+val ownJarDependency =
+  configurations.dependencyScope("ownJarDependency") {
+    dependencies.add(project.dependencies.create(project(path)))
+  }
+
+val ownJar =
+  configurations.resolvable("ownJar") {
+    extendsFrom(ownJarDependency.get())
+    isTransitive = false
+    attributes {
+      attribute(CATEGORY_ATTRIBUTE, objects.named(LIBRARY))
+      attribute(USAGE_ATTRIBUTE, objects.named(JAVA_RUNTIME))
+      attribute(TARGET_JVM_VERSION_ATTRIBUTE, OLDEST_JDK)
+    }
+  }
+
+// Gradle runs on 17 and newer, and the test app on the oldest JDK
+fun jdkPath(version: Int) =
+  javaToolchains
+    .launcherFor { languageVersion = JavaLanguageVersion.of(version) }
+    .map { it.metadata.installationPath.asFile.absolutePath }
+
+val gradleJdk = jdkPath(17)
+val appJdk = jdkPath(OLDEST_JDK)
 
 // A Kotlin Gradle plugin older than the ones this plugin supports
 val oldKotlinPluginClasspath =
@@ -98,6 +130,7 @@ val testRepo =
 tasks.test {
   val testRepoDir = layout.buildDirectory.dir("test-repo")
   inputs.files(testRepo).withPropertyName("testRepo").withPathSensitivity(RELATIVE)
+  inputs.files(ownJar).withPropertyName("ownJar").withNormalizer(ClasspathNormalizer::class)
 
   // Our plugin with the old Kotlin Gradle plugin, in place of the usual plugin classpath
   val oldKotlinClasspath = files(sourceSets.main.map { it.output }, oldKotlinPluginClasspath)
@@ -106,10 +139,15 @@ tasks.test {
     .withPropertyName("oldKotlinClasspath")
     .withNormalizer(ClasspathNormalizer::class)
 
+  val gradleJdk = gradleJdk
+  val appJdk = appJdk
+  val oldestJdk = OLDEST_JDK
   jvmArgumentProviders.add {
     listOf(
       "-Dfallback.testRepo=${testRepoDir.get().asFile.absolutePath}",
       "-Dfallback.oldKotlinClasspath=${oldKotlinClasspath.asPath}",
+      "-Dfallback.jdk17=${gradleJdk.get()}",
+      "-Dfallback.jdk$oldestJdk=${appJdk.get()}",
     )
   }
 }
