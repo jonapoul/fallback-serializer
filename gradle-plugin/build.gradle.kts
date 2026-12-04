@@ -139,12 +139,15 @@ tasks.test {
     .withPropertyName("oldKotlinClasspath")
     .withNormalizer(ClasspathNormalizer::class)
 
+  val gradleJdk = gradleJdk
+  val appJdk = appJdk
+  val oldestJdk = OLDEST_JDK
   jvmArgumentProviders.add {
     listOf(
       "-Dfallback.testRepo=${testRepoDir.get().asFile.absolutePath}",
       "-Dfallback.oldKotlinClasspath=${oldKotlinClasspath.asPath}",
       "-Dfallback.jdk17=${gradleJdk.get()}",
-      "-Dfallback.jdk$OLDEST_JDK=${appJdk.get()}",
+      "-Dfallback.jdk$oldestJdk=${appJdk.get()}",
     )
   }
 }
