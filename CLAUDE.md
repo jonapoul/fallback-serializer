@@ -11,8 +11,9 @@ has the user-facing behaviour.
   root one.
 - `compiler` - K2 plugin. FIR generates the nested `$serializer` object and reports misuse, IR fills in its
   constructor. Built with the Kotlin Compiler Plugin DevKit, which compiles it for every version in
-  `kotlin-versions.txt` and puts them all in one jar. Compiler APIs that differ between versions are `expect`/`actual`
-  in `pre*Main` and `post*Main`. Also has the tests, on JetBrains' compiler test framework.
+  `kotlin-versions.txt` and puts them all in one jar. For compiler APIs that differ between versions, use the DevKit's
+  backports. If there isn't one, split the versions with `versionHierarchy` and use `expect`/`actual` in `pre*Main`
+  and `post*Main`. Also has the tests, on JetBrains' compiler test framework.
 - `gradle-plugin` - applies the compiler plugin and adds the `runtime` dependency.
 - `build-logic` - `fallback.convention`: JDK toolchain from `.java-version`, Java 8 bytecode, warnings as errors, and
   detekt with `config/detekt.yml` (adds `detektCheck`).

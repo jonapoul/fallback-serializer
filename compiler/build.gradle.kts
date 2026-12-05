@@ -21,7 +21,7 @@ val kotlinVersions =
 val extraKotlin = providers.gradleProperty("fallback.testKotlinVersion")
 
 pluginDevKit {
-  pluginPackage = providers.gradleProperty("PLUGIN_ID")
+  pluginId = providers.gradleProperty("PLUGIN_ID")
   componentRegistrar = "fallback.serializer.compiler.FallbackCompilerPluginRegistrar"
   commandLineProcessor = "fallback.serializer.compiler.FallbackCommandLineProcessor"
   generateTestsClass = "fallback.serializer.compiler.GenerateTestsKt"
@@ -30,11 +30,6 @@ pluginDevKit {
     testAgainst(it, forIde = false)
   }
   defaultTestVersion(extraKotlin.getOrElse(pinnedKotlin))
-
-  versionHierarchy {
-    splitDev(2, 3, 20)
-    splitDev(2, 4)
-  }
 
   testDataLibraries {
     common(libs.fallback.runtime)

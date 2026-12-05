@@ -3,6 +3,7 @@ package fallback.serializer.compiler
 import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
+import org.jetbrains.kotlin.compiler.plugin.devkit.finderForBuiltins
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.irBlockBody
@@ -83,7 +84,7 @@ internal class FallbackIrGenerationExtension : IrGenerationExtension {
         enumClass.functions.single { it.name == Names.Values && it.parameters.isEmpty() }
 
       val serializerBaseClass =
-        checkNotNull(pluginContext.findClassCompat(ClassIds.FallbackEnumSerializer))
+        checkNotNull(pluginContext.finderForBuiltins.findClass(ClassIds.FallbackEnumSerializer))
       val baseConstructor = checkNotNull(serializerBaseClass.owner.primaryConstructor)
 
       +irDelegatingConstructorCall(baseConstructor).apply {
@@ -126,7 +127,7 @@ internal class FallbackIrGenerationExtension : IrGenerationExtension {
     valueType: IrType,
     entries: List<Pair<IrExpression, IrExpression>>,
   ): IrExpression {
-    val pairClass = checkNotNull(pluginContext.findClassCompat(ClassIds.Pair)).owner
+    val pairClass = checkNotNull(pluginContext.finderForBuiltins.findClass(ClassIds.Pair)).owner
     val pairConstructor = checkNotNull(pairClass.primaryConstructor).symbol
     val pairType = pairClass.typeWith(keyType, valueType)
     val pairs = entries.map { (key, value) ->
@@ -139,7 +140,7 @@ internal class FallbackIrGenerationExtension : IrGenerationExtension {
     }
 
     val mapOf =
-      pluginContext.findFunctionsCompat(MapOfCallableId).single {
+      pluginContext.finderForBuiltins.findFunctions(MapOfCallableId).single {
         it.owner.parameters.singleOrNull()?.varargElementType != null
       }
     return irCall(mapOf, pluginContext.irBuiltIns.mapClass.typeWith(keyType, valueType)).apply {
@@ -156,7 +157,7 @@ internal class FallbackIrGenerationExtension : IrGenerationExtension {
     elements: List<IrExpression>,
   ): IrExpression {
     val listOf =
-      pluginContext.findFunctionsCompat(ListOfCallableId).single {
+      pluginContext.finderForBuiltins.findFunctions(ListOfCallableId).single {
         it.owner.parameters.singleOrNull()?.varargElementType != null
       }
     return irCall(listOf, pluginContext.irBuiltIns.listClass.typeWith(elementType)).apply {
