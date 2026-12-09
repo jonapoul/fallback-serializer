@@ -3,15 +3,14 @@ package fallback.serializer.compiler
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KClass
-import org.jetbrains.kotlin.diagnostics.AbstractSourceElementPositioningStrategy
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory0
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory2
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryToRendererMap
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticsContainer
+import org.jetbrains.kotlin.diagnostics.PositioningStrategyKind
+import org.jetbrains.kotlin.diagnostics.PositioningStrategyKinds
 import org.jetbrains.kotlin.diagnostics.Severity
-import org.jetbrains.kotlin.diagnostics.SourceElementPositioningStrategies.DECLARATION_NAME
-import org.jetbrains.kotlin.diagnostics.SourceElementPositioningStrategies.DEFAULT
 import org.jetbrains.kotlin.diagnostics.rendering.BaseDiagnosticRendererFactory
 import org.jetbrains.kotlin.diagnostics.rendering.CommonRenderers
 import org.jetbrains.kotlin.name.Name
@@ -25,7 +24,10 @@ internal object FallbackErrors : KtDiagnosticsContainer() {
   val MISSING_ACTUAL_FALLBACK_ENTRY by error<KtDiagnosticFactory2<Name, Name>>(KtElement::class)
   val DIFFERENT_ACTUAL_FALLBACK_ENTRY by error<KtDiagnosticFactory2<Name, Name>>(KtElement::class)
   val FALLBACK_OUTSIDE_ENUM_ENTRY by
-    error<KtDiagnosticFactory0>(KtAnnotationEntry::class, strategy = DEFAULT)
+    error<KtDiagnosticFactory0>(
+      KtAnnotationEntry::class,
+      strategy = PositioningStrategyKinds.DEFAULT,
+    )
 
   override fun getRendererFactory(): BaseDiagnosticRendererFactory = FallbackErrorMessages
 }
@@ -34,7 +36,7 @@ internal object FallbackErrors : KtDiagnosticsContainer() {
 // factory constructors, so pick whichever constructor this compiler has.
 private inline fun <reified F : Any> KtDiagnosticsContainer.error(
   psiType: KClass<*>,
-  strategy: AbstractSourceElementPositioningStrategy = DECLARATION_NAME,
+  strategy: PositioningStrategyKind = PositioningStrategyKinds.DECLARATION_NAME,
 ) =
   PropertyDelegateProvider<Any?, ReadOnlyProperty<Any?, F>> { _, property ->
     val factory = newFactory(F::class.java, property.name, strategy, psiType, getRendererFactory())
@@ -44,7 +46,7 @@ private inline fun <reified F : Any> KtDiagnosticsContainer.error(
 private fun <F : Any> newFactory(
   type: Class<F>,
   name: String,
-  strategy: AbstractSourceElementPositioningStrategy,
+  strategy: PositioningStrategyKind,
   psiType: KClass<*>,
   rendererFactory: BaseDiagnosticRendererFactory,
 ): F {
