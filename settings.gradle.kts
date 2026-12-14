@@ -8,8 +8,12 @@ pluginManagement {
   includeBuild("build-logic")
 
   repositories {
-    mavenCentral()
+    mavenLocal { content { includeVersionByRegex(".*", ".*", ".*-LOCAL") } }
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
     gradlePluginPortal()
+    maven("https://central.sonatype.com/repository/maven-snapshots/") {
+      mavenContent { snapshotsOnly() }
+    }
   }
 }
 
