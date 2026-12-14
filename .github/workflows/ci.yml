@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [ "main" ]
+  schedule:
+    - cron: '0 6 * * 1'
   workflow_dispatch:
 
 env:
@@ -197,13 +199,13 @@ jobs:
       - id: read
         run: |
           default=$(sed -n 's/^kotlin = "\(.*\)"/\1/p' gradle/libs.versions.toml)
-          # PRs skip .10 and .x1 patch releases, apart from the default and latest versions. Main
-          # tests them all.
+          # Skip .10 and .x1 patch releases, apart from the default and latest versions. The weekly
+          # and manual runs test them all.
           echo "versions=$(grep -v -e '^#' -e '^[[:space:]]*$' kotlin-versions.txt | jq -Rsc \
             --arg default "$default" \
-            --argjson pr ${{ github.event_name == 'pull_request' }} \
+            --argjson all ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }} \
             'split("\n") | map(select(. != "")) | last as $latest | map(select(
-              ($pr | not) or . == $default or . == $latest or (test("^\\d+\\.\\d+\\.(10|\\d*1)$") | not)
+              $all or . == $default or . == $latest or (test("^\\d+\\.\\d+\\.(10|\\d*1)$") | not)
             ))')" >> "$GITHUB_OUTPUT"
 
   compiler-compat:
