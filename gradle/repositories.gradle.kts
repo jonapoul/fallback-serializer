@@ -29,8 +29,9 @@ if (providers.gradleProperty("fallback.testKotlinVersion").orNull.orEmpty().cont
       settings.dependencyResolutionManagement.repositories,
     )
     .forEach { repositories ->
-      repositories.maven("https://redirector.kotlinlang.org/maven/bootstrap") {
-        content { includeGroupByRegex("org\\.jetbrains\\.kotlin(\\..*)?") }
+      repositories.exclusiveContent {
+        forRepositories(repositories.maven("https://redirector.kotlinlang.org/maven/bootstrap"))
+        filter { includeVersionByRegex("org\\.jetbrains\\.kotlin(\\..*)?", ".*", ".*-dev-.*") }
       }
     }
 }
